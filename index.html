@@ -2,18 +2,52 @@
 <html lang="cs">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14161f">
 <title>Robokuře</title>
+<meta name="claude:search" content="Robokuře: česká plošinovka v prohlížeči. Kuře skáče, plachtí a vlézá do robota, který rozbíjí cihly a bojuje se slizáky a liškami. Osm levelů, kreslená grafika, ovládání klávesami i dotykem na telefonu.">
 <style>
-  html, body { margin: 0; height: 100%; background: #14161f; overflow: hidden; }
+  html, body { margin: 0; height: 100%; background: #14161f; overflow: hidden; overscroll-behavior: none;
+    touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
   canvas { position: absolute; inset: 0; margin: auto; display: block; }
+
+  /* dotyková tlačítka – vidět jsou jen na telefonu a jen při hraní */
+  #ovladace { --b: clamp(52px, 17vmin, 92px); --l: max(10px, env(safe-area-inset-left)); --r: max(10px, env(safe-area-inset-right));
+    --d: max(12px, env(safe-area-inset-bottom)); display: none; }
+  .dotyk #ovladace.hraje { display: block; }
+  #ovladace div { position: fixed; box-sizing: border-box; width: var(--b); height: var(--b); border-radius: 50%;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background: #ffffff59; border: 3px solid #111a; color: #111; font: 900 calc(var(--b) * .36)/1 "Trebuchet MS", "Segoe UI", sans-serif; }
+  #ovladace small { font-size: calc(var(--b) * .17); margin-top: 3px; }
+  #ovladace .stisknuto { background: #ffd42acc; }
+  #ovladace .vlevo  { left: var(--l); bottom: var(--d); }
+  #ovladace .vpravo { left: calc(var(--l) + var(--b) * 1.15); bottom: var(--d); }
+  #ovladace .skok   { right: var(--r); bottom: var(--d); }
+  #ovladace .pest   { right: calc(var(--r) + var(--b) * 1.15); bottom: var(--d); }
+  #ovladace .vlez   { right: var(--r); bottom: calc(var(--d) + var(--b) * 1.15); }
+  #ovladace .menu, #ovladace .znovu { --b: clamp(40px, 11vmin, 60px); top: 15vmin; }
+  #ovladace .menu   { left: var(--l); }
+  #ovladace .znovu  { right: var(--r); }
+  #otoc { display: none; position: fixed; top: 12vh; left: 0; right: 0; text-align: center; color: #ffd42a; font: 900 20px "Trebuchet MS", sans-serif; }
+  @media (orientation: portrait) { .dotyk #otoc { display: block; } }
 </style>
 </head>
 <body>
 <canvas id="platno"></canvas>
+<div id="otoc">Otoč telefon na šířku!</div>
+<div id="ovladace">
+  <div class="vlevo" data-k="vlevo">◀&#xFE0E;</div>
+  <div class="vpravo" data-k="vpravo">▶&#xFE0E;</div>
+  <div class="skok" data-k="skok">▲&#xFE0E;<small>skok</small></div>
+  <div class="pest" data-k="pest">F<small>pěst</small></div>
+  <div class="vlez" data-k="vlez">E<small>vlézt</small></div>
+  <div class="menu" data-k="menu">☰</div>
+  <div class="znovu" data-k="znovu">↺</div>
+</div>
 <script src="obrazky.js"></script>
 <script src="levely.js"></script>
 <script src="hra.js"></script>
 <script src="kresleni.js"></script>
+<script src="ovladani.js"></script>
 </body>
 </html>

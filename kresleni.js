@@ -8,6 +8,11 @@ const TEMA = [ // barvy levelů (pak se opakují)
   { typ: "kopce", nebe: ["#7fd0f5", "#d9f3ff"], dal: "#a5d8b0", bliz: "#7cc489", zem: "#8a5a34", vrch: "#5fb548" },
   { typ: "mesto", nebe: ["#f5b27f", "#ffe9c9"], dal: "#d99e85", bliz: "#b9796a", zem: "#5c6275", vrch: "#99a1b8" },
   { typ: "noc", nebe: ["#2b2350", "#7a4a7c"], dal: "#4b3563", bliz: "#37264d", zem: "#4a3040", vrch: "#b5523b" },
+  { typ: "kopce", nebe: ["#ffc98a", "#fff0d0"], dal: "#d9a05b", bliz: "#b8743a", zem: "#6b4426", vrch: "#d9822b" },
+  { typ: "kopce", nebe: ["#7cc8ee", "#fff3cf"], dal: "#eccb8a", bliz: "#dcae62", zem: "#b07a3c", vrch: "#f5d982" },
+  { typ: "kopce", nebe: ["#8fc1ee", "#eef8ff"], dal: "#cfe5f3", bliz: "#a9cbe3", zem: "#5f7f9c", vrch: "#f4fbff" },
+  { typ: "noc", nebe: ["#0d1738", "#34528a"], dal: "#243b63", bliz: "#182a4a", zem: "#33405e", vrch: "#4fae7a" },
+  { typ: "noc", nebe: ["#3a1020", "#a8433a"], dal: "#5a1a2a", bliz: "#40101d", zem: "#4b4b58", vrch: "#9a9aab" },
 ];
 
 // ===== PLÁTNO =====
@@ -15,7 +20,7 @@ const platno = document.getElementById("platno");
 const c = platno.getContext("2d");
 let mer = 1;
 function velikost() {
-  const s = Math.min(innerWidth / VW, innerHeight / VH), d = window.devicePixelRatio || 1;
+  const s = Math.min(innerWidth / VW, innerHeight / VH), d = Math.min(2, window.devicePixelRatio || 1); // víc by telefon zpomalilo
   platno.style.width = VW * s + "px"; platno.style.height = VH * s + "px";
   platno.width = Math.round(VW * s * d); platno.height = Math.round(VH * s * d);
   mer = platno.width / VW;
@@ -126,6 +131,35 @@ function kresliSlizaka(l) {
   } else if (IMG.slizakOci) c.drawImage(IMG.slizakOci, 0, 0);
   c.restore();
 }
+function kresliLisku(l) {
+  const O = "#f0641e", k = Math.sin(l.krok) * 5;
+  const omracena = l.omracena > 0 || l.zivoty <= 0 || (l.sef && l.faze === "omrak");
+  c.save(); c.translate(stred(l), l.y + l.h);
+  if (l.zivoty <= 0) { c.translate(0, -l.h / 2); c.rotate(l.mrtva * 9); c.translate(0, l.h / 2); }
+  if (l.sef && l.faze === "naprah") c.translate(Math.sin(cas * 60) * 3, 0);
+  c.scale(l.sef ? 2.1 : 1, l.sef ? 2.1 : 1);
+  c.scale(-l.smer, 1);
+  if (l.blik > 0 && Math.sin(cas * 50) > 0) c.globalAlpha = 0.45;
+  tvar([[14, -24], [26, -40], [42, -38], [34, -24], [20, -14]], O);
+  tvar([[33, -39], [42, -38], [37, -30]], "#fff", 2);
+  for (const [nx, f] of [[-10, k], [-3, -k], [10, -k], [17, k]]) obd(nx + f - 3, -12, 6, 12, 2, "#3a1d14", 2);
+  obd(-16, -28, 38, 20, 9, O);
+  tvar([[-26, -40], [-22, -50], [-14, -41]], O); tvar([[-12, -42], [-4, -50], [-2, -38]], O);
+  tvar([[-30, -40], [-2, -41], [-3, -24], [-15, -16], [-34, -22]], O);
+  tvar([[-33, -25], [-18, -27], [-6, -22], [-15, -16], [-33, -21]], "#fff", 2);
+  kruh(-34, -24, 3, 3, "#111", 0);
+  if (l.sef) tvar([[-24, -41], [-27, -58], [-19, -50], [-14, -61], [-9, -50], [-1, -58], [-4, -41]], "#ffd42a", 2);
+  c.strokeStyle = OBRYS;
+  if (omracena) {
+    c.lineWidth = 2;
+    for (const x of [-21, -9]) { cara(x - 3, -36, x + 3, -30); cara(x + 3, -36, x - 3, -30); }
+    for (let i = 0; i < 3; i++) { const a = cas * 5 + i * 2.1; text("★", -14 + Math.cos(a) * 18, (l.sef ? -64 : -56) + Math.sin(a) * 4, 10, "#ffd42a", "center", 2); }
+  } else {
+    for (const x of [-21, -9]) { kruh(x, -32, 4, 4, "#fff", 2); kruh(x - 1, -32, 1.6, 1.6, "#111", 0); }
+    c.lineWidth = 3; cara(-27, -39, -17, -35); cara(-3, -39, -13, -35);
+  }
+  c.restore();
+}
 function srdicko(x, y, v, barva) {
   c.save(); c.translate(x, y); c.scale(v, v);
   c.beginPath(); c.moveTo(0, 9); c.bezierCurveTo(-18, -3, -9, -14, 0, -5); c.bezierCurveTo(9, -14, 18, -3, 0, 9); c.closePath();
@@ -234,7 +268,7 @@ function kresliHru() {
   c.save();
   c.translate(-kam.x + (Math.random() - 0.5) * o, -kam.y + (Math.random() - 0.5) * o);
   kresliMapu(); kresliPredmety();
-  for (const l of h.slizaci) kresliSlizaka(l);
+  for (const l of h.slizaci) if (l.liska) kresliLisku(l); else kresliSlizaka(l);
   const blik = h.nezranitelny > 0 && stav === "hra" && Math.sin(cas * 40) > 0.2 ? 0.4 : 1;
   if (h.vRobotovi) c.globalAlpha = blik;
   kresliRobota(stred(r), r.y + r.h, r.smer, { krok: h.vRobotovi && r.zem ? r.krok : 0, vzduch: !r.zem, pest: r.pest, hlava: h.vRobotovi });
@@ -258,8 +292,8 @@ function kresliHru() {
   if (stav !== "hra") return;
   const sef = h.slizaci.find(l => l.sef && l.zivoty > 0 && l.faze !== "klid");
   if (sef) {
-    text("SLIZÍ KRÁL", VW / 2, 58, 16, "#9dff9d", "center", 4);
-    obd(VW / 2 - 120, 72, 240, 14, 5, "#222"); obd(VW / 2 - 120, 72, 240 * sef.zivoty / SEF_ZIVOTY, 14, 5, "#00e000");
+    text(sef.liska ? "LIŠČÍ KRÁL" : "SLIZÍ KRÁL", VW / 2, 58, 16, sef.liska ? "#ffb088" : "#9dff9d", "center", 4);
+    obd(VW / 2 - 120, 72, 240, 14, 5, "#222"); obd(VW / 2 - 120, 72, 240 * sef.zivoty / SEF_ZIVOTY, 14, 5, sef.liska ? "#f0641e" : "#00e000");
   }
   if (h.napis) bublina(h.napis.text, 104);
   if (h.zpravaCas > 0) text(h.zprava, VW / 2, VH - 32, 24, "#fff", "center", 6);
@@ -275,12 +309,15 @@ function bublina(s, y) {
   obd(VW / 2 - sir / 2, y, sir, radky.length * 28 + 22, 12, "#fffbe9");
   radky.forEach((z, i) => text(z, VW / 2, y + 26 + i * 28, 20, "#2b1d14"));
 }
-function klavesa(x, y, k, popis) {
+let mistaMenu = []; // kam se dá v menu kliknout
+function klavesa(x, y, k, popis, akce) {
   c.font = `900 17px ${PISMO}`;
   const w = Math.max(32, c.measureText(k).width + 20);
   obd(x, y - 16, w, 32, 7, "#fff"); text(k, x + w / 2, y + 1, 17, "#111"); text(popis, x + w + 10, y + 1, 18, "#fff", "left", 5);
+  if (akce) mistaMenu.push({ x: x - 5, y: y - 20, w: w + 190, h: 40, k: akce });
 }
 function kresliMenu() {
+  mistaMenu = [{ x: 500, y: 424, w: 380, h: 44, k: "ok" }];
   pozadi(0, cas * 30);
   c.fillStyle = "#8a5a34"; c.fillRect(0, 470, VW, 70);
   c.fillStyle = "#5fb548"; c.fillRect(0, 470, VW, 16);
@@ -288,17 +325,18 @@ function kresliMenu() {
   kresliRobota(210, 470, 1, { hlava: true, m: 2.7, pest: cas % 3 });
   kresliKure(425, 470, -1, { m: 1.5 });
   text("ROBOKUŘE", 690, 80, 80, "#ffd42a", "center", 14);
-  LEVELY.forEach((L, i) => {
+  LEVELY.forEach((L, i) => { // čtyři levely v řadě
     const jde = i < odemceno, v = i === vybrany;
-    const x = 690 + (i - (LEVELY.length - 1) / 2) * 135, y = 160 - (v ? 6 : 0);
-    obd(x - 58, y, 116, 84, 12, !jde ? "#7d8794" : v ? "#ff3b4e" : "#7f0000", v ? 5 : 3);
-    text(jde ? i + 1 : "?", x, y + 30, 34); text(jde ? L.nazev : "zamčeno", x, y + 64, 15);
+    const x = 690 + (i % 4 - 1.5) * 125, y = 130 + Math.floor(i / 4) * 60 - (v ? 2 : 0);
+    obd(x - 58, y, 116, 52, 10, !jde ? "#7d8794" : v ? "#ff3b4e" : "#7f0000", v ? 5 : 3);
+    if (jde) mistaMenu.push({ x: x - 58, y, w: 116, h: 52, k: "level" + (i + 1) });
+    text(jde ? i + 1 : "?", x, y + 19, 23); text(jde ? L.nazev : "zamčeno", x, y + 40, 14);
   });
   klavesa(500, 280, "← →", "chůze"); klavesa(710, 280, "MEZERNÍK", "skok / let");
   klavesa(500, 320, "E", "vlézt / vylézt"); klavesa(710, 320, "F", "pěst robota");
-  klavesa(500, 360, "R", "zpět k vlajce"); klavesa(710, 360, "M", ticho ? "zvuk: ne" : "zvuk: ano");
-  klavesa(500, 400, "O", "převléct robota (" + OBLEKY[oblek].nazev + " oblek)");
-  text("Zmáčkni ENTER a hraj!", 690, 444, 25, "#fff", "center", 6);
+  klavesa(500, 360, "R", "zpět k vlajce"); klavesa(710, 360, "M", ticho ? "zvuk: ne" : "zvuk: ano", "zvuk");
+  klavesa(500, 400, "O", "převléct robota (" + OBLEKY[oblek].nazev + " oblek)", "oblek");
+  text(dotyk ? "Ťukni sem a hraj!" : "Zmáčkni ENTER a hraj!", 690, 444, 25, "#fff", "center", 6);
 }
 function kresliVyhru() {
   kresliHru();
@@ -309,9 +347,10 @@ function kresliVyhru() {
   kresliRobota(VW / 2 - 160, 400, 1, { hlava: true, m: 1.4, krok: cas * 9 });
   zrnko(x + 14, 235, 2); text(`${h.zrni} z ${h.zrniCelkem}`, x + 48, 237, 30, "#2b1d14", "left");
   text(`Čas: ${Math.floor(h.konec / 60)}:${String(Math.floor(h.konec % 60)).padStart(2, "0")}`, x, 290, 26, "#2b1d14", "left");
-  text(posledniLevel ? "ENTER = menu" : "ENTER = další level", x, 350, 24, "#7f0000", "left");
+  text((dotyk ? "Ťukni" : "ENTER") + (posledniLevel ? " = menu" : " = další level"), x, 350, 24, "#7f0000", "left");
 }
 function kresli() {
+  document.getElementById("ovladace").classList.toggle("hraje", stav !== "menu");
   c.setTransform(mer, 0, 0, mer, 0, 0); c.lineJoin = "round"; c.lineCap = "round";
   if (stav === "menu") kresliMenu(); else if (stav === "vyhra") kresliVyhru(); else kresliHru();
 }

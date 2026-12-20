@@ -22,6 +22,7 @@ const MOSTY = { m: "4", n: "5" };
 
 // ===== KLÁVESY =====
 const drzi = {}, stisk = {};
+let dotyk = false; // hraje se prstem? (viz ovladani.js)
 const KLAVESY = {
   ArrowLeft: "vlevo", KeyA: "vlevo", ArrowRight: "vpravo", KeyD: "vpravo",
   ArrowUp: "skok", KeyW: "skok", Space: "skok",
@@ -69,8 +70,9 @@ const ZVUK = {
 
 // ===== STAV HRY =====
 let stav = "menu", cas = 0, h = null; // h = všechno o právě hraném levelu
-let odemceno = 1;
-try { odemceno = Math.max(1, Math.min(LEVELY.length, +localStorage.getItem("robokure") || 1)); } catch {}
+let dosel = 1; // kam až ses dostal (může být i víc než levelů, aby se odemkly i ty, co teprve přibudou)
+try { dosel = Math.max(1, +localStorage.getItem("robokure") || 1); } catch {}
+let odemceno = Math.min(LEVELY.length, dosel);
 let vybrany = odemceno - 1;
 let oblek = 0; // který oblek má robot na sobě
 try { oblek = Math.max(0, OBLEKY.findIndex(o => o.nazev === localStorage.getItem("robokure_oblek"))); } catch {}
@@ -110,10 +112,10 @@ function nactiLevel(cislo) {
       h.predmety.push(p);
       if (z === "o") h.zrniCelkem++;
       if (z === "?") cedule.push(p);
-    } else if (z === "s" || z === "L") {
-      const sef = z === "L", l = telo(sef ? 110 : 52, sef ? 100 : 42);
+    } else if (z === "s" || z === "f" || z === "L" || z === "V") {
+      const sef = z === "L" || z === "V", l = telo(sef ? 110 : 52, sef ? 100 : 42);
       postav(l, px + T / 2, py + T);
-      Object.assign(l, { sef, smer: -1, zivoty: sef ? SEF_ZIVOTY : 1, omracena: 0, faze: "klid", fCas: 0, blik: 0, mrtva: 0, doma: { x: px + T / 2, y: py + T } });
+      Object.assign(l, { sef, liska: z === "f" || z === "V", smer: -1, zivoty: sef ? SEF_ZIVOTY : 1, omracena: 0, faze: "klid", fCas: 0, blik: 0, mrtva: 0, doma: { x: px + T / 2, y: py + T } });
       h.slizaci.push(l);
     } else return;
     radek[x] = ".";
@@ -349,9 +351,10 @@ function predmetyKrok() {
 }
 function vyhraj(p) {
   stav = "vyhra"; h.konec = h.cas; h.cas = 0; ZVUK.vyhra();
-  odemceno = Math.max(odemceno, Math.min(LEVELY.length, h.cislo + 2));
+  dosel = Math.max(dosel, h.cislo + 2);
+  odemceno = Math.min(LEVELY.length, dosel);
   vybrany = Math.min(LEVELY.length - 1, h.cislo + 1);
-  try { localStorage.setItem("robokure", odemceno); } catch {}
+  try { localStorage.setItem("robokure", dosel); } catch {}
   for (let i = 0; i < 60; i++) castic(p.x + 24, p.y, ["#ffd42a", "#ff5d5d", "#4dabf7", "#2ec4b6"][i % 4], 8, 600);
 }
 function veDverich(cislo) {
@@ -371,14 +374,18 @@ function bodaky() {
 // ===== SLIZÁCI =====
 function zranSlizaka(l, smer) {
   if (l.blik > 0) return;
-  if (!l.sef && !l.maly) { rozdel(l); return; }
+  if (!l.sef && !l.maly && !l.liska) { rozdel(l); return; }
   l.zivoty--; l.blik = l.sef ? 1.7 : 0.5; h.otres = 8; ZVUK.rana();
   l.vx = smer * (l.sef ? 160 : 420); l.vy = l.sef ? -250 : -420;
   l.faze = "omrak"; l.fCas = 0.7;
   jiskry(stred(l), l.y + l.h / 2, l.sef ? 18 : 10);
   if (l.zivoty <= 0) {
     l.vy = -520;
-    if (l.sef) { h.sepnuto[6] = true; hlaska("Slizí král je poražený! Dveře jsou otevřené."); ZVUK.vlajka(); }
+    if (l.sef) {
+      const zbyvaSef = h.slizaci.some(q => q.sef && q.zivoty > 0); // dveře čekají na posledního šéfa
+      if (!zbyvaSef) h.sepnuto[6] = true;
+      hlaska((l.liska ? "Liščí" : "Slizí") + " král je poražený!" + (zbyvaSef ? "" : " Dveře jsou otevřené.")); ZVUK.vlajka();
+    }
   }
 }
 // Velký slizák se po ráně rozdělí na dva malé. Malý už se nedělí.
