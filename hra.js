@@ -233,7 +233,6 @@ function hraKrok(dt) {
       ZVUK.kridla(); peri(stred(t), t.y + t.h, 4);
     }
   }
-  if (!drzi.skok && t.vy < -260 && t.skoku === 1) t.vy = -260; // krátký stisk = nízký skok
 
   if (stisk.vlez) { if (h.vRobotovi) vylez(); else vlez(); }
 
