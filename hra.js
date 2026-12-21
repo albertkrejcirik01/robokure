@@ -15,6 +15,7 @@ const OBLEKY = [
   { nazev: "červený", ramena: "#d45500", tricko: "#800000", prsa: "#ff0000", kalhoty: "#000080", boty: "#552200" },
   { nazev: "zelený",  ramena: "#0000ff", tricko: "#008000", prsa: "#00ff00", kalhoty: "#aa4400", boty: "#552200" },
   { nazev: "černý",   ramena: "#e01b24", tricko: "#303030", prsa: "#5a5a5a", kalhoty: "#1c1c1c", boty: "#e01b24" },
+  { nazev: "růžový",  ramena: "#ff0000", tricko: "#800080", prsa: "#ff00ff", kalhoty: "#554400", boty: "#552200" },
 ];
 
 const T = 48, VW = 960, VH = 540; // velikost čtverečku a obrazovky
