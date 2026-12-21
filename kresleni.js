@@ -317,7 +317,7 @@ function klavesa(x, y, k, popis, akce) {
   if (akce) mistaMenu.push({ x: x - 5, y: y - 20, w: w + 190, h: 40, k: akce });
 }
 function kresliMenu() {
-  mistaMenu = [{ x: 500, y: 424, w: 380, h: 44, k: "ok" }];
+  mistaMenu = [{ x: 500, y: 424, w: 380, h: 44, k: "ok" }, { x: 60, y: 100, w: 300, h: 370, k: "oblek" }]; // ťuknutí na robota ho převlékne
   pozadi(0, cas * 30);
   c.fillStyle = "#8a5a34"; c.fillRect(0, 470, VW, 70);
   c.fillStyle = "#5fb548"; c.fillRect(0, 470, VW, 16);
@@ -335,7 +335,7 @@ function kresliMenu() {
   klavesa(500, 280, "← →", "chůze"); klavesa(710, 280, "MEZERNÍK", "skok / let");
   klavesa(500, 320, "E", "vlézt / vylézt"); klavesa(710, 320, "F", "pěst robota");
   klavesa(500, 360, "R", "zpět k vlajce"); klavesa(710, 360, "M", ticho ? "zvuk: ne" : "zvuk: ano", "zvuk");
-  klavesa(500, 400, "O", "převléct robota (" + OBLEKY[oblek].nazev + " oblek)", "oblek");
+  klavesa(500, 400, dotyk ? "👕" : "O", (dotyk ? "ťukni: " : "") + "převléct robota (" + OBLEKY[oblek].nazev + " oblek)", "oblek");
   text(dotyk ? "Ťukni sem a hraj!" : "Zmáčkni ENTER a hraj!", 690, 444, 25, "#fff", "center", 6);
 }
 function kresliVyhru() {

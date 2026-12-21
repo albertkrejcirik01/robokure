@@ -25,9 +25,10 @@
   #ovladace .skok   { right: var(--r); bottom: var(--d); }
   #ovladace .pest   { right: calc(var(--r) + var(--b) * 1.15); bottom: var(--d); }
   #ovladace .vlez   { right: var(--r); bottom: calc(var(--d) + var(--b) * 1.15); }
-  #ovladace .menu, #ovladace .znovu { --b: clamp(40px, 11vmin, 60px); top: 15vmin; }
+  #ovladace .menu, #ovladace .znovu, #ovladace .oblek { --b: clamp(40px, 11vmin, 60px); top: 15vmin; }
   #ovladace .menu   { left: var(--l); }
   #ovladace .znovu  { right: var(--r); }
+  #ovladace .oblek  { right: calc(var(--r) + var(--b) * 1.2); }
   #otoc { display: none; position: fixed; top: 12vh; left: 0; right: 0; text-align: center; color: #ffd42a; font: 900 20px "Trebuchet MS", sans-serif; }
   @media (orientation: portrait) { .dotyk #otoc { display: block; } }
 </style>
@@ -43,6 +44,7 @@
   <div class="vlez" data-k="vlez">E<small>vlézt</small></div>
   <div class="menu" data-k="menu">☰</div>
   <div class="znovu" data-k="znovu">↺</div>
+  <div class="oblek" data-k="oblek">👕</div>
 </div>
 <script src="obrazky.js"></script>
 <script src="levely.js"></script>
